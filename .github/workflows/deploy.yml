@@ -138,7 +138,7 @@ jobs:
           port:     ${{ secrets.KINSTA_PORT }}
           username: ${{ secrets.KINSTA_USER }}
           key:      ${{ secrets.KINSTA_SSH_KEY }}
-          script: cd ~/public && wp kinsta cache purge --all
+          script: cd ~/public && wp kinsta cache purge --site && wp kinsta cache purge --cdn
 
       - name: Post-deploy (wp-cli)
         uses: appleboy/ssh-action@v1.0.3
@@ -152,7 +152,6 @@ jobs:
             if [ -z "$PLUGIN_BASE" ]; then PLUGIN_BASE="${{ env.PLUGINS_BASE_DEFAULT }}"; fi
             PLUGIN_PATH="$PLUGIN_BASE/${{ env.PLUGIN_SLUG }}"
             WP_PATH="$(dirname \"$(dirname \"$PLUGIN_PATH\")\")"
-            wp --path="$WP_PATH" cache flush || true
             wp --path="$WP_PATH" plugin activate hp-conditional-shipping || true
 
   deploy-production:
@@ -211,7 +210,6 @@ jobs:
             if [ -z "$PLUGIN_BASE" ]; then PLUGIN_BASE="${{ env.PLUGINS_BASE_DEFAULT }}"; fi
             PLUGIN_PATH="$PLUGIN_BASE/${{ env.PLUGIN_SLUG }}"
             WP_PATH="$(dirname \"$(dirname \"$PLUGIN_PATH\")\")"
-            wp --path="$WP_PATH" cache flush || true
             wp --path="$WP_PATH" plugin activate hp-conditional-shipping || true
 
       # Kinsta's page/CDN cache serves stale HTML+JS past a plain `wp cache
@@ -228,5 +226,6 @@ jobs:
             PLUGIN_BASE="${{ secrets.KINSTAPROD_PLUGINS_BASE }}"
             if [ -z "$PLUGIN_BASE" ]; then PLUGIN_BASE="${{ env.PLUGINS_BASE_DEFAULT }}"; fi
             WP_PATH="$(dirname "$(dirname "$(dirname "$PLUGIN_BASE/${{ env.PLUGIN_SLUG }}")")")"
-            wp --path="$WP_PATH" kinsta cache purge --all
+            wp --path="$WP_PATH" kinsta cache purge --site
+            wp --path="$WP_PATH" kinsta cache purge --cdn
             echo "Kinsta page cache purged after production deploy"
